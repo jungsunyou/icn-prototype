@@ -127,6 +127,7 @@
           <a data-id="pricing" data-file="pricing.html">가격 정책 관리</a>
           <a data-id="stock" data-file="stock.html">재고 관리</a>
           <a data-id="promo" data-file="promo.html">프로모션 관리</a>
+          <a data-id="forcemapping" data-file="forcemapping.html">강제 매핑</a>
         </nav>
       </div>
     </div>
@@ -155,7 +156,8 @@
     {id:'product',file:'product.html',label:'상품 관리'},
     {id:'pricing',file:'pricing.html',label:'가격 정책 관리'},
     {id:'stock',file:'stock.html',label:'재고 관리'},
-    {id:'promo',file:'promo.html',label:'프로모션 관리'}
+    {id:'promo',file:'promo.html',label:'프로모션 관리'},
+    {id:'forcemapping',file:'forcemapping.html',label:'강제 매핑'}
   ];
   var view=document.getElementById('view'), nav=document.getElementById('nav'), mtabs=document.getElementById('mtabs');
   items.forEach(function(it){var a=document.createElement('a');a.textContent=it.label;a.dataset.id=it.id;a.dataset.file=it.file;a.href='#'+it.id;mtabs.appendChild(a);});
