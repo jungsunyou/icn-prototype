@@ -167,6 +167,9 @@
   .thumb .mv button{width:20px;height:16px;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--surface);font-size:10px;line-height:1;cursor:pointer;color:var(--muted)}
   .thumb .mv button:disabled{opacity:.35;cursor:default}
   .imgset{row-gap:24px;padding-bottom:20px}
+  .imgset.single{padding-bottom:0}
+  .imgset.single .no,.imgset.single .mv{display:none}
+  .imgset.single .thumb{cursor:default}
 
   /* 메타 */
   .metagrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;padding:11px 13px}
@@ -332,13 +335,13 @@ li.qa-hl{padding:2px 6px;margin-left:-6px}
     <div class="dspager"><span>총 6개 항목</span><span>1 페이지 중 1 페이지</span><span>페이지당 행 수 : 20</span><span class="sp"></span><div class="pgs"><span>«</span><span>‹</span><span class="on">1</span><span>›</span><span>»</span></div></div>
   </div>
   <div class="gpanel"><div class="gph">정책 안내 (구현 아님)</div><div class="gb">
-    <p style="font-size:12px;margin:0 0 8px"><span class="qa">QA · 이슈 번호</span> <span class="qa-hl" style="padding:0 4px">하늘색 바탕</span>은 2026-12-09 QA 이후 바뀐 기획입니다. 화면에 붙은 파란 표시는 구현하지 않습니다.</p>
+    <p style="font-size:12px;margin:0 0 8px"><span class="qa">QA · 이슈 번호</span> <span class="qa-hl" style="padding:0 4px">하늘색 바탕</span>은 2026-12-09 QA 이후 바뀐 기획입니다.</p>
     <div class="gh">목록 · 기본</div><ul>
       <li>상품은 <b>PSU 여러 개를 묶어서 파는 단위</b>입니다. 여기서 구성, 노출 정보, 판매 조건을 정합니다. 실제 판매가는 가격 정책 관리, 재고 · 한정 판매 · 판매 제외는 재고 관리, 할인은 프로모션 관리에서 다룹니다. 화면의 값은 예시입니다.</li>
       <li>상품명은 관리자용 이름입니다. 고객용 이름은 노출 · 이미지에서 넣습니다.</li>
       <li>상품 ID는 저장하면 자동으로 만들어집니다. 상품 ID · 유형 · 구성(PSU)은 바꿀 수 없습니다. 이름 · 가격 · 기간만 바꿀 수 있고, 저장하면 버전이 1 올라갑니다. 기존 주문 금액은 바뀌지 않습니다.</li>
-      <li class="qa-hl"><span class="qa">QA · SC-2375</span> 이미지는 종류마다 순서가 있습니다. 올린 순서대로 1, 2, 3… 번호가 붙고, 끌어서 옮기거나 ← → 버튼으로 바꿉니다. 번호를 직접 입력하지는 않습니다. 중간 이미지를 지우면 뒤 번호가 당겨집니다. 순서는 언어마다 · 종류마다 따로 정하고, 상품을 저장할 때 함께 저장합니다. 고객 언어에 이미지가 없으면 대신 보여주는 언어의 이미지를 순서 그대로 묶음째 보여줍니다.</li>
-      <li class="kept"><span class="qa">QA · SC-2375</span> 다섯 종류 모두에 순서를 둘지, 여러 장 쓰는 태그 · 콘텐츠에만 둘지, 썸네일 1번을 대표 이미지로 볼지는 정하는 중입니다. <span class="chip k">킵</span></li>
+      <li class="qa-hl"><span class="qa">QA · SC-2375</span> 아이콘 · 뱃지 · 태그 · 콘텐츠는 여러 장 올리고 순서가 있습니다. 올린 순서대로 1, 2, 3… 번호가 붙고, 끌어서 옮기거나 ← → 버튼으로 바꿉니다. 번호를 직접 입력하지는 않습니다. 중간 이미지를 지우면 뒤 번호가 당겨집니다. 순서는 언어마다 · 종류마다 따로 정하고, 상품을 저장할 때 함께 저장합니다. 고객 언어에 이미지가 없으면 대신 보여주는 언어의 이미지를 순서 그대로 묶음째 보여줍니다.</li>
+      <li class="qa-hl"><span class="qa">QA · SC-2375</span> 썸네일은 한 장만 올립니다. 한 장이라 순서가 없고, 올리면 추가 버튼이 사라집니다.</li>
       <li>구성이 다를 때만 상품을 따로 만듭니다. 추가구매는 오픈 때부터 팔고, 패키지를 산 사람만 살 수 있습니다.</li>
     </ul>
     <div class="gh">카테고리</div><ul>
@@ -551,16 +554,18 @@ function renderImgTypes(wrap){
   wrap.innerHTML='';
   IMG_TYPES.forEach(function(t){
     var box=document.createElement('div'); box.className='imgtype';
-    box.innerHTML='<div class="it-h">'+t+' <span class="qa" title="QA 이후 기획 변경: 이미지 순서">QA · SC-2375</span></div><div class="imgset"></div>';
+    var single=(t==='썸네일');
+    box.innerHTML='<div class="it-h">'+t+'</div><div class="imgset'+(single?' single':'')+'"></div>';
     var set=box.querySelector('.imgset');
     var add=document.createElement('div'); add.className='addimg'; add.innerHTML='<span class="p">+</span>추가';
     add.onclick=function(){
       var th=document.createElement('div'); th.className='thumb'; th.draggable=true;
       th.innerHTML='<span class="no"></span><span class="material-symbols-outlined">image</span><span class="del" title="삭제">✕</span><span class="mv"><button type="button" title="앞으로">←</button><button type="button" title="뒤로">→</button></span>';
-      th.querySelector('.del').onclick=function(){th.remove(); renumberImgs(set);};
+      th.querySelector('.del').onclick=function(){th.remove(); renumberImgs(set); add.style.display='';};
       var mv=th.querySelectorAll('.mv button');
       mv[0].onclick=function(){var p=th.previousElementSibling; if(p&&p.classList.contains('thumb')){set.insertBefore(th,p); renumberImgs(set);}};
       mv[1].onclick=function(){var n=th.nextElementSibling; if(n&&n.classList.contains('thumb')){set.insertBefore(n,th); renumberImgs(set);}};
+      if(single) th.draggable=false;
       th.addEventListener('dragstart',function(e){set._drag=th; th.classList.add('drag'); e.dataTransfer.effectAllowed='move';});
       th.addEventListener('dragend',function(){th.classList.remove('drag'); set.querySelectorAll('.over').forEach(function(o){o.classList.remove('over');}); set._drag=null;});
       th.addEventListener('dragover',function(e){if(set._drag&&set._drag!==th){e.preventDefault(); th.classList.add('over');}});
@@ -568,6 +573,7 @@ function renderImgTypes(wrap){
       th.addEventListener('drop',function(e){e.preventDefault(); th.classList.remove('over'); var d=set._drag; if(!d||d===th)return;
         var list=[].slice.call(set.querySelectorAll('.thumb')); set.insertBefore(d, list.indexOf(d)<list.indexOf(th)?th.nextSibling:th); renumberImgs(set);});
       set.insertBefore(th,add); renumberImgs(set);
+      if(single) add.style.display='none';
     };
     set.appendChild(add);
     wrap.appendChild(box);
