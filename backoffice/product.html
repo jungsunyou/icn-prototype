@@ -298,6 +298,11 @@ tr.row:hover td,tr.click:hover td{background:rgba(33,37,41,.05) !important}
   .gpanel .gb{padding:12px 14px;font-size:12.5px;line-height:1.6}
   .gpanel .gh{font-weight:700;margin:12px 0 4px}.gpanel .gh:first-child{margin-top:0}
   .gpanel ul{margin:0;padding-left:18px}.gpanel li{margin:3px 0}.gpanel .kp,.gpanel ul.kp{color:var(--note)}
+
+/* QA 이후 변경 표시 (구현 아님) */
+.qa{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:4px;background:#0747A6;color:#fff;font-size:11px;font-weight:600;letter-spacing:0;white-space:nowrap;vertical-align:middle;font-family:var(--font-body)}
+.qa-hl{background:#C6EDFB !important;border-radius:4px}
+li.qa-hl{padding:2px 6px;margin-left:-6px}
 </style>
 <script>document.documentElement.setAttribute("data-theme","light")</script>
 
@@ -327,12 +332,13 @@ tr.row:hover td,tr.click:hover td{background:rgba(33,37,41,.05) !important}
     <div class="dspager"><span>총 6개 항목</span><span>1 페이지 중 1 페이지</span><span>페이지당 행 수 : 20</span><span class="sp"></span><div class="pgs"><span>«</span><span>‹</span><span class="on">1</span><span>›</span><span>»</span></div></div>
   </div>
   <div class="gpanel"><div class="gph">정책 안내 (구현 아님)</div><div class="gb">
+    <p style="font-size:12px;margin:0 0 8px"><span class="qa">QA · 이슈 번호</span> <span class="qa-hl" style="padding:0 4px">하늘색 바탕</span>은 2026-12-09 QA 이후 바뀐 기획입니다. 화면에 붙은 파란 표시는 구현하지 않습니다.</p>
     <div class="gh">목록 · 기본</div><ul>
       <li>상품은 <b>PSU 여러 개를 묶어서 파는 단위</b>입니다. 여기서 구성, 노출 정보, 판매 조건을 정합니다. 실제 판매가는 가격 정책 관리, 재고 · 한정 판매 · 판매 제외는 재고 관리, 할인은 프로모션 관리에서 다룹니다. 화면의 값은 예시입니다.</li>
       <li>상품명은 관리자용 이름입니다. 고객용 이름은 노출 · 이미지에서 넣습니다.</li>
       <li>상품 ID는 저장하면 자동으로 만들어집니다. 상품 ID · 유형 · 구성(PSU)은 바꿀 수 없습니다. 이름 · 가격 · 기간만 바꿀 수 있고, 저장하면 버전이 1 올라갑니다. 기존 주문 금액은 바뀌지 않습니다.</li>
-      <li>이미지는 종류마다 순서가 있습니다. 올린 순서대로 1, 2, 3… 번호가 붙고, 끌어서 옮기거나 ← → 버튼으로 바꿉니다. 번호를 직접 입력하지는 않습니다. 중간 이미지를 지우면 뒤 번호가 당겨집니다. 순서는 언어마다 · 종류마다 따로 정하고, 상품을 저장할 때 함께 저장합니다. 고객 언어에 이미지가 없으면 대신 보여주는 언어의 이미지를 순서 그대로 묶음째 보여줍니다.</li>
-      <li class="kept">다섯 종류 모두에 순서를 둘지, 여러 장 쓰는 태그 · 콘텐츠에만 둘지, 썸네일 1번을 대표 이미지로 볼지는 정하는 중입니다. <span class="chip k">킵</span></li>
+      <li class="qa-hl"><span class="qa">QA · SC-2375</span> 이미지는 종류마다 순서가 있습니다. 올린 순서대로 1, 2, 3… 번호가 붙고, 끌어서 옮기거나 ← → 버튼으로 바꿉니다. 번호를 직접 입력하지는 않습니다. 중간 이미지를 지우면 뒤 번호가 당겨집니다. 순서는 언어마다 · 종류마다 따로 정하고, 상품을 저장할 때 함께 저장합니다. 고객 언어에 이미지가 없으면 대신 보여주는 언어의 이미지를 순서 그대로 묶음째 보여줍니다.</li>
+      <li class="kept"><span class="qa">QA · SC-2375</span> 다섯 종류 모두에 순서를 둘지, 여러 장 쓰는 태그 · 콘텐츠에만 둘지, 썸네일 1번을 대표 이미지로 볼지는 정하는 중입니다. <span class="chip k">킵</span></li>
       <li>구성이 다를 때만 상품을 따로 만듭니다. 추가구매는 오픈 때부터 팔고, 패키지를 산 사람만 살 수 있습니다.</li>
     </ul>
     <div class="gh">카테고리</div><ul>
@@ -545,7 +551,7 @@ function renderImgTypes(wrap){
   wrap.innerHTML='';
   IMG_TYPES.forEach(function(t){
     var box=document.createElement('div'); box.className='imgtype';
-    box.innerHTML='<div class="it-h">'+t+'</div><div class="imgset"></div>';
+    box.innerHTML='<div class="it-h">'+t+' <span class="qa" title="QA 이후 기획 변경: 이미지 순서">QA · SC-2375</span></div><div class="imgset"></div>';
     var set=box.querySelector('.imgset');
     var add=document.createElement('div'); add.className='addimg'; add.innerHTML='<span class="p">+</span>추가';
     add.onclick=function(){
