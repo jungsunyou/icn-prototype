@@ -159,6 +159,14 @@
   .addimg{width:56px;height:56px;border-radius:8px;border:1.5px dashed var(--line);background:var(--field);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted);cursor:pointer}
   .addimg:hover{border-color:var(--accent);color:var(--accent)}
   .addimg .p{font-size:16px;line-height:1}
+  .thumb{cursor:grab}
+  .thumb.drag{opacity:.4}
+  .thumb.over{outline:2px solid var(--accent);outline-offset:1px}
+  .thumb .no{position:absolute;top:-6px;left:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#245EC3;color:#fff;font-size:11px;font-weight:600;line-height:18px;text-align:center}
+  .thumb .mv{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);display:flex;gap:2px}
+  .thumb .mv button{width:20px;height:16px;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--surface);font-size:10px;line-height:1;cursor:pointer;color:var(--muted)}
+  .thumb .mv button:disabled{opacity:.35;cursor:default}
+  .imgset{row-gap:24px;padding-bottom:20px}
 
   /* 메타 */
   .metagrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;padding:11px 13px}
@@ -323,6 +331,8 @@ tr.row:hover td,tr.click:hover td{background:rgba(33,37,41,.05) !important}
       <li>상품은 <b>PSU 여러 개를 묶어서 파는 단위</b>입니다. 여기서 구성, 노출 정보, 판매 조건을 정합니다. 실제 판매가는 가격 정책 관리, 재고 · 한정 판매 · 판매 제외는 재고 관리, 할인은 프로모션 관리에서 다룹니다. 화면의 값은 예시입니다.</li>
       <li>상품명은 관리자용 이름입니다. 고객용 이름은 노출 · 이미지에서 넣습니다.</li>
       <li>상품 ID는 저장하면 자동으로 만들어집니다. 상품 ID · 유형 · 구성(PSU)은 바꿀 수 없습니다. 이름 · 가격 · 기간만 바꿀 수 있고, 저장하면 버전이 1 올라갑니다. 기존 주문 금액은 바뀌지 않습니다.</li>
+      <li>이미지는 종류마다 순서가 있습니다. 올린 순서대로 1, 2, 3… 번호가 붙고, 끌어서 옮기거나 ← → 버튼으로 바꿉니다. 번호를 직접 입력하지는 않습니다. 중간 이미지를 지우면 뒤 번호가 당겨집니다. 순서는 언어마다 · 종류마다 따로 정하고, 상품을 저장할 때 함께 저장합니다. 고객 언어에 이미지가 없으면 대신 보여주는 언어의 이미지를 순서 그대로 묶음째 보여줍니다.</li>
+      <li class="kept">다섯 종류 모두에 순서를 둘지, 여러 장 쓰는 태그 · 콘텐츠에만 둘지, 썸네일 1번을 대표 이미지로 볼지는 정하는 중입니다. <span class="chip k">킵</span></li>
       <li>구성이 다를 때만 상품을 따로 만듭니다. 추가구매는 오픈 때부터 팔고, 패키지를 산 사람만 살 수 있습니다.</li>
     </ul>
     <div class="gh">카테고리</div><ul>
@@ -527,6 +537,10 @@ function pickLang(i){
   document.querySelectorAll('#langSeg button').forEach(function(b,j){b.classList.toggle('on',i===j);});
   document.querySelectorAll('#langPanes .langpane').forEach(function(p,j){p.classList.toggle('on',i===j);});
 }
+function renumberImgs(set){
+  var ts=set.querySelectorAll('.thumb');
+  ts.forEach(function(t,i){t.querySelector('.no').textContent=i+1; var b=t.querySelectorAll('.mv button'); b[0].disabled=(i===0); b[1].disabled=(i===ts.length-1);});
+}
 function renderImgTypes(wrap){
   wrap.innerHTML='';
   IMG_TYPES.forEach(function(t){
@@ -535,8 +549,19 @@ function renderImgTypes(wrap){
     var set=box.querySelector('.imgset');
     var add=document.createElement('div'); add.className='addimg'; add.innerHTML='<span class="p">+</span>추가';
     add.onclick=function(){
-      var th=document.createElement('div'); th.className='thumb'; th.innerHTML='<span class="material-symbols-outlined">image</span><span class="del" onclick="this.parentElement.remove()">✕</span>';
-      set.insertBefore(th,add);
+      var th=document.createElement('div'); th.className='thumb'; th.draggable=true;
+      th.innerHTML='<span class="no"></span><span class="material-symbols-outlined">image</span><span class="del" title="삭제">✕</span><span class="mv"><button type="button" title="앞으로">←</button><button type="button" title="뒤로">→</button></span>';
+      th.querySelector('.del').onclick=function(){th.remove(); renumberImgs(set);};
+      var mv=th.querySelectorAll('.mv button');
+      mv[0].onclick=function(){var p=th.previousElementSibling; if(p&&p.classList.contains('thumb')){set.insertBefore(th,p); renumberImgs(set);}};
+      mv[1].onclick=function(){var n=th.nextElementSibling; if(n&&n.classList.contains('thumb')){set.insertBefore(n,th); renumberImgs(set);}};
+      th.addEventListener('dragstart',function(e){set._drag=th; th.classList.add('drag'); e.dataTransfer.effectAllowed='move';});
+      th.addEventListener('dragend',function(){th.classList.remove('drag'); set.querySelectorAll('.over').forEach(function(o){o.classList.remove('over');}); set._drag=null;});
+      th.addEventListener('dragover',function(e){if(set._drag&&set._drag!==th){e.preventDefault(); th.classList.add('over');}});
+      th.addEventListener('dragleave',function(){th.classList.remove('over');});
+      th.addEventListener('drop',function(e){e.preventDefault(); th.classList.remove('over'); var d=set._drag; if(!d||d===th)return;
+        var list=[].slice.call(set.querySelectorAll('.thumb')); set.insertBefore(d, list.indexOf(d)<list.indexOf(th)?th.nextSibling:th); renumberImgs(set);});
+      set.insertBefore(th,add); renumberImgs(set);
     };
     set.appendChild(add);
     wrap.appendChild(box);

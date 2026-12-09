@@ -423,7 +423,7 @@ tr.row:hover td,tr.click:hover td{background:rgba(33,37,41,.05) !important}
       <p class="gh">화면 사용법</p>
       <ul>
         <li><b>상품 목록</b> — 상품이 자동으로 들어옵니다. 기준가만 넣으면 됩니다.</li>
-        <li><b>상품 편집</b> — 기준가를 넣으면 시즌 · 채널별 판매가가 보입니다.</li>
+        <li><b>상품 편집</b> — 기준가를 넣으면 시즌 · 채널별 판매가가 보입니다. 미리보기 오른쪽에서 채널을 고르면 그 채널만 보입니다. 처음에는 전체가 선택되어 있고, 고른 값은 저장하지 않습니다.</li>
         <li><b>동승자</b> — 상품 옵션이 아닙니다. 주문에서 처리합니다.</li>
         <li><b>가격 캘린더</b> — 상품을 고르면 날짜별 가격이 보입니다.</li>
         <li>날짜를 누르면 현장 · 앱 · OTA 가격이 보입니다.</li>
@@ -464,8 +464,9 @@ tr.row:hover td,tr.click:hover td{background:rgba(33,37,41,.05) !important}
       <div><input class="ipt n" id="dwBase" style="width:140px" oninput="previewDw()"><span class="u">원</span></div>
     </div>
     <div class="sec">
-      <p class="sl">판매가 미리보기</p>
-      <div class="tblwrap"><table><thead><tr><th>시즌</th><th class="r">현장 · OTA</th><th class="r">앱</th></tr></thead><tbody id="dwPrev"></tbody></table></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><p class="sl" style="margin:0">판매가 미리보기</p>
+        <style>#prevCh button{border:0;padding:4px 12px;cursor:pointer}</style><div class="seg" id="prevCh" style="display:inline-flex"><button type="button" class="on" data-ch="all">전체</button><button type="button" data-ch="onsite">현장</button><button type="button" data-ch="app">앱</button><button type="button" data-ch="ota">OTA</button></div></div>
+      <div class="tblwrap"><table><thead id="dwPrevHead"></thead><tbody id="dwPrev"></tbody></table></div>
     </div>
     <div class="sec">
       <p class="sl">등록 정보</p>
@@ -533,6 +534,7 @@ function renderList(){
 
 /* 드로어 */
 function openDw(i){
+  PREV_CH='all'; document.querySelectorAll('#prevCh button').forEach(function(x){x.classList.toggle('on',x.dataset.ch==='all');});
   cur=i; var p=PRODUCTS[i];
   document.getElementById('dwTtl').textContent=p.name;
   document.getElementById('dwVer').textContent='v'+p.ver;
@@ -545,13 +547,21 @@ function openDw(i){
   document.getElementById('ov').classList.add('show');document.getElementById('dw').classList.add('show');
 }
 function dwVal(){var n=parseInt(document.getElementById('dwBase').value.replace(/[^0-9]/g,''),10);return isNaN(n)?null:n;}
+var PREV_CH='all';
+var PREV_COLS={onsite:{label:'현장',f:function(v){return v;}},app:{label:'앱',f:function(v){return app(v);}},ota:{label:'OTA',f:function(v){return v;}}};
+document.getElementById('prevCh').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b)return; PREV_CH=b.dataset.ch;
+  this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);}); previewDw();
+});
 function previewDw(){
   var p=PRODUCTS[cur], tmp={base:dwVal()}, pre=p.opt?'+':'';
-  if(p.kept){document.getElementById('dwPrev').innerHTML='<tr class="keptrow"><td colspan="3" style="color:var(--note)">'+p.kept+' <span class="chip k">킵</span></td></tr>';return;}
+  var cols=PREV_CH==='all'?['onsite','app','ota']:[PREV_CH];
+  document.getElementById('dwPrevHead').innerHTML='<tr><th>시즌</th>'+cols.map(function(c){return '<th class="r">'+PREV_COLS[c].label+'</th>';}).join('')+'</tr>';
+  if(p.kept){document.getElementById('dwPrev').innerHTML='<tr class="keptrow"><td colspan="'+(cols.length+1)+'" style="color:var(--note)">'+p.kept+' <span class="chip k">킵</span></td></tr>';return;}
   var keys=fixed(p)?['mid']:['hi','mid','lo'];
   document.getElementById('dwPrev').innerHTML=keys.map(function(k){
     var v=priced(tmp,k);
-    return '<tr><td>'+(fixed(p)?'<span class="chip s-type">고정가</span>':'<span class="chip '+SEASONS[k].cls+'">'+SEASONS[k].label+'</span>')+'</td><td class="r num">'+(v==null?'—':pre+fmt(v))+'</td><td class="r num">'+(v==null?'—':pre+fmt(app(v)))+'</td></tr>';
+    return '<tr><td>'+(fixed(p)?'<span class="chip s-type">고정가</span>':'<span class="chip '+SEASONS[k].cls+'">'+SEASONS[k].label+'</span>')+'</td>'+cols.map(function(c){return '<td class="r num">'+(v==null?'—':pre+fmt(PREV_COLS[c].f(v)))+'</td>';}).join('')+'</tr>';
   }).join('');
 }
 function saveDw(){var p=PRODUCTS[cur]; if(!p.kept){var v=dwVal(); if(v!==p.base){p.base=v;p.ver++;p.up='방금 · 옵집사';}} closeDw(); renderAll();}
