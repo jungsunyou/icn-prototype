@@ -80,6 +80,22 @@
     .mtabs a{white-space:nowrap;padding:7px 12px;border-radius:8px;font-size:12.5px;text-decoration:none;color:var(--fg);border:1px solid var(--line)}
     .mtabs a.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
   }
+  [hidden]{display:none!important}
+  .topbar .tsearch{position:relative}
+  .terr{position:absolute;left:14px;top:calc(100% + 6px);font-size:12.5px;color:#E53935;background:#fff;border:1px solid #F3C6C5;border-radius:8px;padding:6px 10px;white-space:nowrap;z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+  .tipop{position:fixed;inset:0;background:rgba(33,37,41,.35);display:flex;align-items:flex-start;justify-content:center;z-index:80;padding:24px 16px}
+  .tipop .pane{position:relative;width:min(600px,100%);height:calc(100vh - 48px);background:#FAFAFA;border-radius:16px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+  .tipop .pane iframe{width:100%;height:100%}
+  .tipop .cls{position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid #EFEFEF;background:#fff;cursor:pointer;font-size:15px;z-index:2}
+  .tihint{position:absolute;left:0;width:max(100%,420px);box-sizing:border-box;top:calc(100% + 6px);background:#fff;border:1px dashed #6a5acd;border-radius:10px;padding:10px 12px;z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.08);font-size:12.5px;color:#4b3fb0}
+  .tihint .h{font-weight:600;margin-bottom:4px;display:flex;gap:6px;align-items:center}
+  .tihint .h small{font-size:10px;border:1px dashed #6a5acd;border-radius:4px;padding:0 4px;font-weight:500}
+  .tihint .d{color:#6a5acd;margin-bottom:6px}
+  .tihint button{display:flex;width:100%;gap:8px;align-items:center;border:none;background:none;text-align:left;padding:6px 4px;border-radius:6px;cursor:pointer;font-size:12.5px;color:#212529}
+  .tihint button:hover{background:#F3F1FF}
+  .tihint button b{font-family:'JetBrains Mono',monospace;font-weight:500}
+  .tihint button span{color:#878A99}
+  .tiguide{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#6a5acd;border:1px dashed #6a5acd;border-radius:6px;padding:3px 7px;white-space:nowrap;cursor:pointer;background:#fff}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style id="ds">
@@ -171,7 +187,7 @@
 
   <div class="main">
     <div class="topbar">
-      <span class="sys">9.81 파크 관리 시스템 (ICN · OS)</span><div class="tsearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input placeholder="티켓 번호를 입력하세요"></div>
+      <span class="sys">9.81 파크 관리 시스템 (ICN · OS)</span><div class="tsearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input id="tq" placeholder="티켓 번호를 입력하세요" inputmode="numeric"><div class="terr" id="terr" hidden></div><div class="tihint" id="tihint" hidden><div class="h">티켓 정보 조회 <small>프로토타입 안내 · 구현 아님</small></div><div class="d">여기에 티켓 번호를 넣고 Enter를 누르면 티켓 정보가 팝업으로 뜹니다. 아래 예시 번호를 눌러도 됩니다.</div><button data-no="041288301192"><b>041288301192</b><span>운전자 · 이용 중</span></button><button data-no="041288301193"><b>041288301193</b><span>동승자 · 짝 티켓, 매핑 회원 없음</span></button><button data-no="041288300871"><b>041288300871</b><span>전날 · 마스터 트레이니 교환, 남은 JAM 소멸</span></button></div></div><span class="tiguide" id="tiguide">티켓 정보 조회 예시 ▾</span>
       <div class="icons">
         <span class="ustat"><span class="dot"></span>옵집사</span>
       </div>
@@ -219,5 +235,28 @@
   var start=(location.hash||'').replace('#','');
   select(items.some(function(x){return x.id===start})?start:'booking');
   window.addEventListener('hashchange',function(){var h=location.hash.replace('#','');if(items.some(function(x){return x.id===h}))select(h);});
+})();
+</script>
+
+<div class="tipop" id="tipop" hidden onclick="if(event.target===this)closeTi()"><div class="pane"><button class="cls" onclick="closeTi()" aria-label="닫기">✕</button><iframe id="tiv" title="티켓 정보"></iframe></div></div>
+<script>
+var TI_NOS=['041288301192','041288301193','041288300871'];
+function closeTi(){document.getElementById('tipop').hidden=true;document.getElementById('tiv').removeAttribute('src');}
+(function(){var q=document.getElementById('tq'),er=document.getElementById('terr');
+  function err(m){er.textContent=m;er.hidden=false;}
+  var hint=document.getElementById('tihint');
+  function openTi(n){hint.hidden=true;er.hidden=true;q.value=n;document.getElementById('tiv').src='ticketinfo.html?no='+n;document.getElementById('tipop').hidden=false;}
+  q.addEventListener('input',function(){er.hidden=true;hint.hidden=true;});
+  q.addEventListener('focus',function(){if(!q.value){er.hidden=true;hint.hidden=false;}});
+  document.getElementById('tiguide').addEventListener('click',function(e){e.stopPropagation();er.hidden=true;hint.hidden=!hint.hidden;});
+  hint.addEventListener('mousedown',function(e){e.preventDefault();});
+  hint.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){openTi(b.dataset.no);});});
+  document.addEventListener('click',function(e){if(!e.target.closest('.tsearch')&&e.target.id!=='tiguide')hint.hidden=true;});
+  q.addEventListener('keydown',function(e){if(e.key!=='Enter')return;hint.hidden=true;
+    var n=q.value.replace(/\D/g,'');
+    if(!n)return err('티켓 번호를 입력하세요.');
+    if(TI_NOS.indexOf(n)<0)return err('티켓을 찾을 수 없습니다. 번호를 다시 확인하세요.');
+    openTi(n);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeTi();});
 })();
 </script>
