@@ -56,6 +56,13 @@
   .pms{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
   .pm{min-width:140px;background:#F7F8FA;border-radius:12px;padding:12px 14px}
   .pm .pn{font-size:12px;color:var(--fg)}.pm .pv{font-family:var(--mono);font-size:13.5px;color:var(--accent);margin-top:8px}
+  .pms{align-items:flex-start}
+  .pm{cursor:pointer;border:1px solid transparent}.pm.on{background:var(--accent-soft);border-color:var(--accent)}
+  .pm.cash.on{min-width:200px}
+  .pm .pl{display:flex;justify-content:space-between;gap:20px;font-size:12px;color:var(--sub);margin-top:8px}
+  .pm .pl b{font-family:var(--mono);font-size:13.5px;font-weight:400;color:var(--fg)}
+  .pm .pl.rest{border-top:1px solid var(--border);padding-top:8px;color:var(--fg);font-weight:500}.pm .pl.rest b{color:var(--accent);font-weight:600}
+  .chg-hl{background:#C6EDFB;border-radius:3px;padding:1px 3px}
   th.srt{cursor:pointer;user-select:none}th.srt .sg{color:#C8C8C8;margin-left:4px;font-size:11px}th.srt.on .sg{color:var(--accent)}
   td.pn2{white-space:normal;line-height:1.5;min-width:150px}
   .mlink{color:var(--accent);cursor:pointer;font-size:13.5px;background:none;border:none;padding:0}
@@ -101,6 +108,9 @@
       <li>검색 일시 기준은 예약(이용일)과 주문(결제일) 중에서 고릅니다.</li>
       <li>예약번호 · 주문번호 · 상품명으로 찾습니다. 이름 · 전화번호로는 찾지 않습니다.</li>
       <li>줄을 누르면 예약 상세가 열립니다. 환불 · 금액 수정 · 재결제도 할 수 있습니다.</li>
+      <li><span class="chg-hl">현금 카드에는 잔여 금액이 보이고, 누르면 결제 · 환불 · 잔여 금액이 나뉘어 보입니다. 잔여 금액 = 결제 금액 − 환불 금액입니다. (2026-12-30 변경)</span></li>
+      <li><span class="chg-hl">현금 결제 금액은 결제한 날, 환불 금액은 환불한 날의 정산에 들어갑니다. 검색 일시 기준을 예약으로 골라도 같습니다. (2026-12-30 변경)</span></li>
+      <li><span class="chg-hl">목록과 채널별 금액은 검색 일시 기준에 맞는 주문만 계산합니다. 그래서 현금 카드의 금액과 다를 수 있습니다. (2026-12-30 변경)</span></li>
       <li>분할 결제는 결제 수단별로 나눠서 합계에 들어갑니다.</li>
       <li>노쇼 금액은 제주와 같은 기준으로 계산합니다.</li>
       <li>CSV 다운로드는 지금 보이는 목록을 내려받습니다.</li>
@@ -109,7 +119,7 @@
     <ul style="color:var(--note)">
       <li>판매 채널 목록 (지금 탭은 예시)</li>
       <li>상품명 아래 인원 구성 줄</li>
-      <li>'(결제 금액 기준)' 표기</li>
+      <li>현금이 아닌 결제 수단의 카드 금액 기준 (환불을 빼기 전 금액 / 뺀 금액)</li>
     </ul>
   </div>
 </div>
@@ -250,10 +260,16 @@ var ROWS=[
   {order:'O26111400060',ch:'단체',st:'이용 중',resv:'R6612078',pay:'통장입금',nick:'한빛중 인솔',member:'비회원',div:'한빛중 2학년',od:'2026-11-11 15:00',rd:'2026-11-14 10:00',
    items:[it('indoor','이용자',64000,0,'-',[8],'0412 8830 1150','발권'),it('indoor','이용자',64000,0,'-',[11],'0412 8830 1151','발권'),it('indoor','이용자',64000,0,'-',[6],'0412 8830 1152','발권')]},
   {order:'O26111400063',ch:'INFO DESK',st:'예약',resv:'R3308861',pay:'현금 + PG',pays:[['현금',40000],['PG',64000]],nick:'은빛휠',member:'회원',div:'',od:'2026-11-14 11:20',rd:'2026-11-14 12:00',
-   items:[it('race','직접 운전',64000,0,'-',[0,0],'0412 8830 1320','발권'),it('pass','동승자',40000,0,'-',[0,0],'0412 8830 1321','발권')]}
+   items:[it('race','직접 운전',64000,0,'-',[0,0],'0412 8830 1320','발권'),it('pass','동승자',40000,0,'-',[0,0],'0412 8830 1321','발권')]},
+  {order:'O26111400070',ch:'INFO DESK',st:'부분 환불',resv:'R5120934',pay:'현금',rfd:'2026-11-14',nick:'노을코너',member:'비회원',div:'',od:'2026-11-14 11:32',rd:'2026-11-14 13:30',
+   items:[it('race','직접 운전',64000,0,'-',[0,0],'0412 8830 1330','발권'),it('pass','동승자',40000,0,'-',[0,0],'0412 8830 1331','발권 취소','환불')]},
+  {order:'O26111300088',ch:'INFO DESK',st:'환불',resv:'R8046217',pay:'현금',rfd:'2026-11-14',nick:'새벽트랙',member:'회원',div:'',od:'2026-11-13 16:20',rd:'2026-11-13 17:00',
+   items:[it('child','동반자녀',40000,0,'-',[0],'','미발권','환불')]},
+  {order:'O26111400074',ch:'INFO DESK',st:'예약',resv:'R6403158',pay:'현금',nick:'내일의질주',member:'회원',div:'',od:'2026-11-14 11:50',rd:'2026-11-15 11:00',
+   items:[it('indoor','이용자',64000,0,'-',[0],'','미발권')]}
 ];
 var CHS=['네이버','앱','키오스크','INFO DESK','단체','마이리얼트립','클룩','노쇼'];
-var CH='전체',SORT={k:'',dir:1};
+var CH='전체',PM='',SORT={k:'',dir:1};
 var STC={'예약':'p-blue','이용 중':'p-ok','이용 완료':'p-gray','만료':'p-gray','부분 만료':'p-warn','부분 환불':'p-warn','환불':'p-red','환불 처리 중':'p-warn','환불 실패':'p-red'};
 var HIST={};
 function won(n){return '₩'+Math.round(n).toLocaleString('ko-KR');}
@@ -264,11 +280,24 @@ function issSum(r){var n=r.items.filter(function(i){return i.iss==='발권'||i.i
 function amt(r){var pay=0,ref=0;r.items.forEach(function(x){var p=payOf(x);pay+=p;if(x.st==='환불')ref+=p;});return {pay:pay,ref:ref,sale:pay-ref};}
 function roleLine(r){var c={};r.items.forEach(function(x){c[x.role]=(c[x.role]||0)+1});return Object.keys(c).map(function(k){return k+' '+c[k]}).join(' · ');}
 function base(){var b=document.querySelector('#basis span.on').dataset.b,d=document.getElementById('d').value;
-  var ty=document.getElementById('stype').value,kw=document.getElementById('kw').value.trim();
-  return ROWS.filter(function(r){if(r[b].slice(0,10)!==d)return false;if(!kw)return true;
-    if(ty==='resv')return r.resv.indexOf(kw)>=0;if(ty==='order')return r.order.indexOf(kw)>=0;return prodName(r).indexOf(kw)>=0||roleLine(r).indexOf(kw)>=0;});}
+  return ROWS.filter(function(r){return r[b].slice(0,10)===d&&kwOk(r)});}
+function kwOk(r){var ty=document.getElementById('stype').value,kw=document.getElementById('kw').value.trim();if(!kw)return true;
+    if(ty==='resv')return r.resv.indexOf(kw)>=0;if(ty==='order')return r.order.indexOf(kw)>=0;return prodName(r).indexOf(kw)>=0||roleLine(r).indexOf(kw)>=0;}
 function inCh(r,c){return c==='전체'||(c==='노쇼'?!!r.noshow:r.ch===c);}
-function setCh(c){CH=c;run();}
+function setCh(c){CH=c;PM='';run();}
+function setPm(k){PM=PM===k?'':k;run();}
+function pmKey(k){return k==='계좌이체'?'통장입금':k;}
+function hasPm(r,k){return (r.pays||[[r.pay]]).some(function(p){return pmKey(p[0])===k});}
+/* 현금: 검색 일시 기준과 상관없이 결제는 결제한 날, 환불은 환불한 날 기준 */
+function cashSum(){var d=document.getElementById('d').value,pay=0,ref=0;
+  ROWS.forEach(function(r){if(!inCh(r,CH)||!kwOk(r))return;
+    if(r.od.slice(0,10)===d)(r.pays||[[r.pay,amt(r).pay]]).forEach(function(p){if(p[0]==='현금')pay+=p[1]});
+    if(r.pay==='현금'&&r.rfd===d)ref+=amt(r).ref;});
+  return {pay:pay,ref:ref,rest:pay-ref};}
+function pmCard(k,v){var on=PM===k,h='<div class="pm'+(k==='현금'?' cash':'')+(on?' on':'')+'" onclick="setPm(\''+k+'\')"><div class="pn">'+k+'</div>';
+  if(k!=='현금')return h+'<div class="pv">'+won(v)+'</div></div>';
+  var c=cashSum();if(!on)return h+'<div class="pv">'+won(c.rest)+'</div></div>';
+  return h+'<div class="pl">결제<b>'+won(c.pay)+'</b></div><div class="pl">환불<b>'+won(c.ref)+'</b></div><div class="pl rest">잔여<b>'+won(c.rest)+'</b></div></div>';}
 function sortBy(th){var k=th.dataset.k;SORT=SORT.k===k?{k:k,dir:-SORT.dir}:{k:k,dir:1};document.querySelectorAll('th.srt').forEach(function(h){h.classList.toggle('on',h.dataset.k===SORT.k);h.querySelector('.sg').textContent=h.dataset.k===SORT.k?(SORT.dir>0?'↑':'↓'):'↕'});run();}
 function payMethods(list){var m={};if(CH==='INFO DESK')['카드','현금','통장입금','PG'].forEach(function(k){m[k]=0});
   list.forEach(function(r){(r.pays||[[r.pay,amt(r).pay]]).forEach(function(p){var k=p[0]==='계좌이체'?'통장입금':p[0];m[k]=(m[k]||0)+p[1]})});return m;}
@@ -279,8 +308,9 @@ function run(){
   var list=all.filter(function(r){return inCh(r,CH)});
   if(SORT.k)list.sort(function(x,y){var a=SORT.k in x?x[SORT.k]:amt(x)[SORT.k],b=SORT.k in y?y[SORT.k]:amt(y)[SORT.k];return (a>b?1:a<b?-1:0)*SORT.dir;});
   var pb=document.getElementById('pmbox');pb.hidden=CH==='전체';
-  if(CH!=='전체'){var m=payMethods(list);document.getElementById('pmTitle').innerHTML=CH+' 결제 수단 내역 <span class="ktxt" style="font-size:12px;font-weight:400">(결제 금액 기준)</span>';
-    var ks=Object.keys(m);document.getElementById('pms').innerHTML=ks.length?ks.map(function(k){return '<div class="pm"><div class="pn">'+k+'</div><div class="pv">'+won(m[k])+'</div></div>'}).join(''):'<div class="muted" style="font-size:12px">이 채널은 결제 내역이 없습니다.</div>';}
+  if(CH!=='전체'){var m=payMethods(list);document.getElementById('pmTitle').innerHTML=CH+' 결제 수단 내역';
+    var ks=Object.keys(m);document.getElementById('pms').innerHTML=ks.length?ks.map(function(k){return pmCard(k,m[k])}).join(''):'<div class="muted" style="font-size:12px">이 채널은 결제 내역이 없습니다.</div>';}
+  if(PM)list=list.filter(function(r){return hasPm(r,PM)});
   document.getElementById('tb').innerHTML=list.length?list.map(function(r){var i=ROWS.indexOf(r),a=amt(r),is=issSum(r);
     return '<tr class="row" onclick="openDw('+i+')"><td class="code">'+r.order+'</td><td class="code">'+r.resv+'</td><td>'+r.ch+'</td><td>'+(r.div||'-')+'</td><td><span class="pill '+(is==='미발권'?'p-gray':'p-blue')+'">'+is+'</span></td><td class="pn2">'+prodName(r)+'<br><span class="ktxt" style="font-size:12px">'+roleLine(r)+'</span></td><td class="code">'+r.rd+'</td><td class="num">'+r.items.length+'</td><td class="num">'+a.pay.toLocaleString('ko-KR')+'</td><td class="num">'+a.ref.toLocaleString('ko-KR')+'</td><td class="num">'+a.sale.toLocaleString('ko-KR')+'</td><td class="code">'+r.od+'</td></tr>'}).join(''):'<tr><td colspan="12" class="empty">검색 결과가 없습니다</td></tr>';
   document.getElementById('tot').textContent='총 '+list.length+'개 항목';
@@ -290,7 +320,7 @@ function openDw(i){var r=ROWS[i];cur=i;
   document.getElementById('dwNo').textContent='예약 번호 '+r.resv+' / 예약 채널 '+r.ch;
   document.getElementById('dwKv').innerHTML=[['주문 구분',r.div||'-'],['닉네임',r.nick]].map(function(a){return '<div class="k">'+a[0]+'</div><div>'+a[1]+'</div>'}).join('');
   renderOrders();renderTk();
-  if(!HIST[i]){HIST[i]=[];r.items.forEach(function(x){if(x.iss==='발권')HIST[i].push([r.order,x.ticket,'결제 완료','-','발권 ('+x.role+')','크루 하늘',r.rd.slice(0,10)+' 10:40']);if(x.st==='환불')HIST[i].push([r.order,x.ticket||'-','취소','환불','환불 요청 '+won(x.price-x.dc)+' 환불','크루 바다',r.rd.slice(0,10)+' 12:12']);});}
+  if(!HIST[i]){HIST[i]=[];r.items.forEach(function(x){if(x.iss==='발권')HIST[i].push([r.order,x.ticket,'결제 완료','-','발권 ('+x.role+')','크루 하늘',r.rd.slice(0,10)+' 10:40']);if(x.st==='환불')HIST[i].push([r.order,x.ticket||'-','취소','환불','환불 요청 '+won(x.price-x.dc)+' 환불','크루 바다',(r.rfd||r.rd.slice(0,10))+' 12:12']);});}
   document.getElementById('ov').classList.add('show');document.getElementById('dw').classList.add('show');}
 function renderTk(){var r=ROWS[cur];
   document.getElementById('dwTk').innerHTML=r.items.map(function(x,k){var t=x.ticket?x.ticket.split(' '):null;return '<tr><td><input type="checkbox" class="tck" onchange="issCheck()"></td><td>'+r.nick+(k?' ('+x.role+')':'')+'</td><td class="code">'+r.order.slice(-5)+'-'+(k+1)+'</td><td class="code" style="line-height:1.5">'+(t?t[0]+'<br>'+t.slice(1).join(''):'-')+'</td><td>'+x.iss+'</td><td class="wrap">'+PK[x.pk].name+' · '+x.role+'</td><td>'+(x.iss==='발권'?'<button class="btn sm warn" style="min-width:96px" onclick="toast(\'예시 화면이라 실제로 재발권되지 않습니다.\')">재발권</button>':'-')+'</td><td class="code">'+(x.iss==='발권'?r.rd.slice(0,10)+' 10:4'+k:'-')+'</td><td>'+(x.dc?x.dcName:'-')+'</td></tr>'}).join('');issCheck();}
